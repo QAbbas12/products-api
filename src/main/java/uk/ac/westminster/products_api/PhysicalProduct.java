@@ -3,33 +3,41 @@ package uk.ac.westminster.products_api;
 // A PhysicalProduct IS-A Product: it is a product that has
 // to be picked, packed and shipped.
 
-public class PhysicalProduct extends Product{
-    private double weightKG;
+public class PhysicalProduct extends Product
+        implements Discountable {
+    private double weightKg;
     private String dimensions;
-
-    public PhysicalProduct(){
-
+    private double discountedPrice;
+    public PhysicalProduct() {
     }
-
-    public PhysicalProduct(Long id, String name, double price,double weightKg, String dimensions){
+    public PhysicalProduct(Long id, String name, double price,
+                           double weightKg, String dimensions) {
         super(id, name, price);
-        this.weightKG = weightKg;
+        this.weightKg = weightKg;
         this.dimensions = dimensions;
-
+        this.discountedPrice = price;
     }
-
-    public double getWeightKG() {
-        return weightKG;
+    @Override
+    public String getSummary() {
+        return "Physical: " + getName()
+                + " | " + weightKg + "kg";
     }
-
-    public String getDimensions() {
-        return dimensions;
+    @Override
+    public void applyDiscount(double rate) {
+// A physical item still has to be shipped, and shipping
+// is never discounted — so cap the reduction at 20%.
+        double capped = Math.min(rate, 0.20);
+        this.discountedPrice = getPrice() * (1 - capped);
     }
-
-    public void setWeightKG(double weightKG) {
-        this.weightKG = weightKG;
+    @Override
+    public double getDiscountedPrice() {
+        return discountedPrice;
     }
-
+    public double getWeightKg() { return weightKg; }
+    public String getDimensions() { return dimensions; }
+    public void setWeightKg(double weightKg) {
+        this.weightKg = weightKg;
+    }
     public void setDimensions(String dimensions) {
         this.dimensions = dimensions;
     }

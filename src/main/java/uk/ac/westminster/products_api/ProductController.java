@@ -7,43 +7,27 @@ import java.util.List;
 import java.util.ArrayList;
 
 @RestController
-//@RequestMapping("/products")
-
-
 public class ProductController {
 
-    // Spring creates the ProductService and hands it over.
-    // We never write new ProductService() ourselves.
-    @Autowired
-    private ProductService productService;
+    private final ProductService productService;
 
-    @GetMapping("/products/{id}")
-    public Product getProductById(@PathVariable Long id) {
-        return productService.getProductById(id).orElse(null);
-
-    }
-
-    @PostMapping("/products")
-    public Product addProduct(@RequestBody Product product) {
-        return productService.addProduct(product);
+    public ProductController(ProductService productService){
+        this.productService=productService;
     }
 
     @GetMapping("/products")
     public List<Product> getAllProducts() {
         return productService.getAllProducts();
     }
-
-    @DeleteMapping("/products/{id}")
-    public void deleteProduct(@PathVariable Long id) {
-        productService.deleteProduct(id);
+    @GetMapping("/products/summaries")
+    public List<String> getSummaries() {
+        return productService.getAllSummaries();
     }
-
-    @GetMapping("/products/search")
-    public List<Product> search(@RequestParam String name) {
-        return productService.findByName(name);
+    // Tutorial 5 note: Product is abstract now, so Jackson cannot
+// build one from JSON. Temporary fix — we accept a concrete
+// subclass until Lecture 7 shows the proper approach.
+    @PostMapping("/products")
+    public Product addProduct(@RequestBody DigitalProduct product) {
+        return productService.addProduct(product);
     }
-
-
-
 }
-
