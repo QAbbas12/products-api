@@ -5,14 +5,18 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
+// @ControllerAdvice is a stereotype, so the component scan
+// registers this as a bean like any other. It intercepts the
+// exception no matter which controller the call came through.
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(ProductNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleNotFoundException(
+    public ResponseEntity<ErrorResponse> handleNotFound(
             ProductNotFoundException ex) {
 
-        ErrorResponse body = new ErrorResponse(ex.getMessage(), 404);
+        ErrorResponse body =
+                new ErrorResponse(ex.getMessage(), 404);
 
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)

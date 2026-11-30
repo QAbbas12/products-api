@@ -14,6 +14,8 @@ public class ErrorResponse {
         this.timestamp = LocalDateTime.now();
     }
 
+    // Jackson builds the JSON from these getters, not from the
+    // fields. Without them the response body is an empty {}.
     public String getMessage() { return message; }
     public int getStatus() { return status; }
     public LocalDateTime getTimestamp() { return timestamp; }

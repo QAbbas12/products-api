@@ -1,33 +1,41 @@
 package uk.ac.westminster.products_api;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.ArrayList;
 
 @RestController
 public class ProductController {
 
     private final ProductService productService;
 
-    public ProductController(ProductService productService){
-        this.productService=productService;
+    // One constructor, so Spring uses it automatically.
+    // @Autowired has been unnecessary here since Spring 4.3.
+    public ProductController(ProductService productService) {
+        this.productService = productService;
     }
 
     @GetMapping("/products")
-    public List<Product> getAllProducts() {
-        return productService.getAllProducts();
+    public List<Product> getAll() {
+        return productService.findAll();
     }
-    @GetMapping("/products/summaries")
-    public List<String> getSummaries() {
-        return productService.getAllSummaries();
+
+    @GetMapping("/products/{id}")
+    public Product getById(@PathVariable Long id) {
+        return productService.findById(id);
     }
-    // Tutorial 5 note: Product is abstract now, so Jackson cannot
-// build one from JSON. Temporary fix — we accept a concrete
-// subclass until Lecture 7 shows the proper approach.
+
     @PostMapping("/products")
-    public Product addProduct(@RequestBody DigitalProduct product) {
-        return productService.addProduct(product);
+    public ResponseEntity<Product> create(@RequestBody DigitalProduct product) {
+        Product saved = productService.addProduct(product);
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+    }
+
+    @DeleteMapping("/products/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        productService.deleteProduct(id);
+        return ResponseEntity.noContent().build();
     }
 }

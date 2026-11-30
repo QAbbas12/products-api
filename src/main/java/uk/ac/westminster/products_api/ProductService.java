@@ -2,46 +2,41 @@ package uk.ac.westminster.products_api;
 
 import org.springframework.stereotype.Service;
 import uk.ac.westminster.products_api.exception.ProductNotFoundException;
-import uk.ac.westminster.products_api.repository.InMemoryProductRepository;
 import uk.ac.westminster.products_api.repository.ProductRepository;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class ProductService {
 
-    // Change this temporarily:
-    //private final InMemoryProductRepository repository;
-
-    //public ProductService(InMemoryProductRepository repository) {
-      //  this.repository = repository;
-    //}
-
+    // Declared as the INTERFACE. This class never names
+    // InMemoryProductRepository, and never finds out which
+    // implementation it was given.
     private final ProductRepository repository;
 
     public ProductService(ProductRepository repository) {
         this.repository = repository;
     }
 
-    public List<Product> getAllProducts() {
+    public List<Product> findAll() {
         return repository.findAll();
     }
 
-    public List<String> getAllSummaries() {
-        List<String> summaries = new ArrayList<>();
-        for (Product p : repository.findAll()) {
-            summaries.add(p.getSummary());
-        }
-        return summaries;
+    // The service decides that "not found" is an exception;
+    // the GlobalExceptionHandler decides that it means HTTP 404.
+    public Product findById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
     }
 
     public Product addProduct(Product product) {
         return repository.save(product);
     }
 
-    public Product findById(Long id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new ProductNotFoundException(id));
+    public void deleteProduct(Long id) {
+        findById(id); // throws 404 if it is not there
+        repository.delete(id);
     }
+
+
 }
